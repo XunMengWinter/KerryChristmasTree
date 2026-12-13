@@ -1,3 +1,4 @@
+import { buildCrowd } from './crowd'
 import { controls } from './controls'
 import * as T from 'three'
 import { Batch, uniforms } from './model'
@@ -57,6 +58,10 @@ function resize() {
 addEventListener('resize', resize)
 resize()
 
+const crowd = buildCrowd(scene)
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+// Start a few steps into the same walk on tall screens so both partners fit.
+let walkTime = camera.aspect < 0.71 ? 2.7 : 0
 const update = controls(canvas, camera, snow)
 let last = performance.now()
 function frame(t) {
@@ -64,7 +69,9 @@ function frame(t) {
   last = t
   uniforms.time.value += dt
   update(dt)
-  pipeline.render()
+  if (!reducedMotion.matches) walkTime += dt
+  crowd(walkTime)
+  pipeline.render(walkTime)
   if (!document.body.classList.contains('ready')) document.body.classList.add('ready')
   requestAnimationFrame(frame)
 }

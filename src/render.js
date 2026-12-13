@@ -128,12 +128,14 @@ export function makePipeline(renderer, scene, camera) {
     reflect.setSize(Math.round(width * 0.5), Math.round(height * 0.5))
     levels.forEach((l, i) => l.setSize(Math.ceil(width / 2 ** (i + 1)), Math.ceil(height / 2 ** (i + 1))))
   }
-  // A mirrored view below the pavement can be reused until the camera moves.
+  // Track moving pedestrians at 24 Hz and refresh every camera change.
   let lastView = ''
-  function render() {
+  let lastReflection = -1
+  function render(walkTime) {
     const view = [...camera.position, ...camera.quaternion, camera.fov, camera.aspect, height].join(',')
     const scale = height / (2 * Math.tan((camera.fov * Math.PI) / 360))
-    if (view !== lastView) {
+    if (view !== lastView || walkTime - lastReflection >= 1 / 24) {
+      lastReflection = walkTime
       lastView = view
       mirrorCam.copy(camera)
       mirrorCam.position.y *= -1
