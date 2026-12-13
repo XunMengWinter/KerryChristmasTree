@@ -1,0 +1,235 @@
+:root {
+  color-scheme: dark;
+  --ivory: #fff0d5;
+  --amber: #ffcb60;
+  --space: clamp(18px, 2.05vw, 36px);
+  --top: calc(max(env(safe-area-inset-top), clamp(16px, 1.9vh, 25px)));
+  --panel: rgba(25, 21, 24, 0.56);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  height: 100dvh;
+  margin: 0;
+  background: #090814;
+  color: var(--ivory);
+  font:
+    16px 'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+main,
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+canvas {
+  touch-action: none;
+  outline: none;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+header,
+aside,
+nav,
+button {
+  display: flex;
+  align-items: center;
+}
+header,
+aside,
+nav {
+  position: absolute;
+}
+header {
+  top: var(--top);
+  left: max(var(--space), env(safe-area-inset-left));
+  gap: 9px;
+  height: clamp(44px, 3.6vw, 60px);
+  font:
+    400 clamp(27px, 2.18vw, 38px) 'Times New Roman',
+    serif;
+  pointer-events: none;
+  text-shadow: 0 2px 10px #050309;
+}
+header img {
+  height: 96%;
+  filter: drop-shadow(0 0 6px #ffc66a66);
+}
+aside {
+  right: max(var(--space), env(safe-area-inset-right));
+  top: var(--top);
+  gap: clamp(9px, 1.2vw, 20px);
+}
+button {
+  font: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+  border: none;
+  background: transparent;
+  justify-content: center;
+  transition:
+    background 0.22s,
+    color 0.22s,
+    transform 0.2s;
+}
+button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+button:active {
+  transform: scale(0.93);
+}
+aside button,
+nav {
+  border-radius: 100px;
+  border: 1px solid #fff0dc14;
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 9px #ffddae08,
+    0 4px 20px #09071424;
+}
+aside button {
+  width: clamp(44px, 3.6vw, 60px);
+  aspect-ratio: 1;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 48%;
+  height: auto;
+}
+button[aria-pressed='true'] .off,
+button[aria-pressed='false'] .on {
+  display: none;
+}
+nav {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(clamp(18px, 2.8vh, 32px), env(safe-area-inset-bottom));
+  border-color: #f8cc7f98;
+  background: linear-gradient(180deg, #302218c9, #160f0dd9);
+  box-shadow:
+    0 3px 20px #0a030860,
+    inset 0 0 12px #ffdc981a;
+  overflow: hidden;
+  width: clamp(350px, 29.2vw, 488px);
+  height: clamp(52px, 3.7vw, 62px);
+  font-size: clamp(16px, 1.18vw, 20px);
+}
+nav button {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  gap: 0.62em;
+  white-space: nowrap;
+  outline-offset: -5px !important;
+}
+nav button + button:before {
+  content: '';
+  height: 36%;
+  width: 1px;
+  background: #ffe6bc4d;
+  position: absolute;
+  left: 0;
+}
+nav svg {
+  width: 1.57em;
+  stroke-width: 1.32;
+}
+nav button[aria-pressed='true'] {
+  color: var(--amber);
+  text-shadow: 0 0 10px #ffbd5a50;
+}
+nav button[aria-pressed='true'] svg {
+  filter: drop-shadow(0 0 5px #ffb02055);
+}
+@media (hover: hover) {
+  button:hover {
+    background: #fff1cd17;
+    color: #ffda89;
+  }
+}
+@media (max-width: 650px) {
+  nav {
+    width: min(90%, 344px);
+    font-size: 15px;
+  }
+  header {
+    gap: 5px;
+  }
+  header img {
+    height: 84%;
+  }
+  nav button {
+    gap: 0.48em;
+  }
+}
+@media (max-height: 510px) {
+  nav {
+    bottom: 9px;
+    height: 44px;
+    font-size: 14px;
+    width: 310px;
+  }
+  aside button {
+    width: 40px;
+  }
+  header {
+    height: 40px;
+    font-size: 24px;
+  }
+}
+p {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+body:not(.ready) canvas {
+  background: radial-gradient(ellipse at center, #252030, #090814);
+}
+body:not(.ready) canvas,
+body:not(.ready) button {
+  cursor: wait;
+}
+body:not(.ready) main:after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 30px);
+  left: calc(50% - 30px);
+  height: 60px;
+  width: 60px;
+  background: center/contain no-repeat url('/star.svg');
+  animation: pulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px #ffca7b);
+  }
+}

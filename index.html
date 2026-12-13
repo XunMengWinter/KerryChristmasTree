@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#0a0916" />
+    <title>Noël · 圣诞广场</title>
+    <link rel="icon" href="./star.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main aria-label="圣诞广场">
+      <canvas
+        tabindex="0"
+        aria-label="3D 圣诞树。拖动环视，滚轮或双指缩放，点击点亮灯光。方向键旋转，加减号缩放，空格键环绕，Home 键复位。"
+      ></canvas>
+      <header><img src="./star.svg" alt="" />Noël</header>
+      <aside>
+        <button type="button" id="music" title="播放音乐" aria-label="播放音乐" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3.8 5.8 9H2v6h3.8l6.2 5.2z" />
+            <path class="off" d="m16 9 6 6m-6 0 6-6" />
+            <path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+          </svg>
+        </button>
+        <button type="button" id="full" title="全屏" aria-label="全屏" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path class="off" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+            <path class="on" d="M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3" />
+          </svg>
+        </button>
+      </aside>
+      <nav aria-label="场景控制">
+        <button type="button" id="snow" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <g id="branch"><path d="M12 1v22m-3-20 3 3 3-3M9 21l3-3 3 3" /></g>
+            <use href="#branch" transform="rotate(60 12 12)" />
+            <use href="#branch" transform="rotate(-60 12 12)" /></svg
+          >飘雪
+        </button>
+        <button type="button" id="orbit" aria-pressed="false">
+          <svg viewBox="0 0 26 24">
+            <path
+              d="M8.5 7.6C4.2 8.3 1 10 1 12.2c0 2.7 5.4 5 12 5s12-2.3 12-5c0-1.9-2.8-3.6-6.5-4.4M13 5v5m-2.4-2.5L13 5l2.4 2.5M13 15v5"
+            /></svg
+          >环绕
+        </button>
+        <button type="button" id="reset">
+          <svg viewBox="0 0 24 24"><path d="M9.2 4A9 9 0 1 1 4 8.7M12 1 9 4l3 3" /></svg>复位
+        </button>
+      </nav>
+      <p role="status"></p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

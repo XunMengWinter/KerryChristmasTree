@@ -1,0 +1,14 @@
+# Dependencies and generated files
+node_modules/
+/dist/
+/output/
+/coverage/
+/.vite/
+
+# Local settings and logs
+.env
+.env.*
+!.env.example
+*.local
+*.log
+.DS_Store
