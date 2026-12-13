@@ -9,6 +9,7 @@ class Tailor {
   joints = []
   indices = []
   joint = 0
+  hem = 0
 
   ring(rows, tint, sides = 18, folds = 0, baseX = 0) {
     const rgb = new T.Color(tint)
@@ -50,6 +51,7 @@ class Tailor {
     g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
     g.setAttribute('joint', new T.Uint8BufferAttribute(this.joints, 1))
+    g.userData.hem = this.hem
     g.setIndex(this.indices)
     g.computeVertexNormals()
     g.boundingSphere = new T.Sphere(vec(0, 0.94, 0), 1.14)
@@ -132,7 +134,7 @@ function head(b, skin, hair, hat, scarf, long) {
         const x = (0.01 + 0.018 * i) * s
         b.seam(
           [
-            [x, 0.174, -0.092],
+            [x * 0.54, 0.166, -0.077],
             [x, 0.053, -0.117],
             [x * 1.18, -0.09, -0.139],
             [x * 1.4, -0.185 + 0.014 * i, -0.157],
@@ -184,6 +186,7 @@ function jacket(b, coat, scarf, cut, accessory) {
   const slim = cut === 'wrap',
     puffy = cut === 'puffer'
   const hem = slim ? -0.284 : cut === 'coat' ? -0.184 : -0.065
+  b.hem = hem
   const width = slim ? 0.158 : 0.185
   const edge = slim ? 0.259 : width + 0.031
   const depth = hem < -0.1 ? 0.205 : 0.175
@@ -323,12 +326,17 @@ function jacket(b, coat, scarf, cut, accessory) {
   if (accessory === 'bag') {
     b.seam(
       [
-        [-0.18, -0.025, 0.125],
-        [-0.077, 0.17, 0.131],
-        [0.065, 0.383, 0.151],
+        [-0.202, -0.025, 0.108],
+        [-0.131, 0.085, puffy ? 0.152 : 0.121],
+        [-0.077, 0.17, puffy ? 0.17 : 0.128],
+        [0, 0.286, puffy ? 0.181 : 0.141],
+        [0.065, 0.383, puffy ? 0.17 : 0.142],
         [0.117, 0.49, 0.063],
         [0.11, 0.498, -0.064],
-        [-0.18, 0, -0.12],
+        [0.067, 0.422, puffy ? -0.169 : -0.138],
+        [0, 0.317, puffy ? -0.18 : -0.144],
+        [-0.102, 0.138, puffy ? -0.164 : -0.128],
+        [-0.195, 0, -0.111],
       ],
       0.012,
       leather,
@@ -375,6 +383,27 @@ export function characterGeometry(index) {
       18,
       0.035,
     )
+    // Boot shafts bend with the shin while the sole can roll independently.
+    const cuff = slim ? -0.181 : -0.322
+    const offset = slim ? -0.014 : -0.006
+    b.ring(
+      [
+        [-0.412, 0.071, 0.084],
+        [cuff - 0.024, 0.079, 0.092, offset],
+        [cuff, 0.079, 0.092, offset],
+      ],
+      leather,
+      20,
+    )
+    b.ring(
+      [
+        [cuff - 0.025, 0.082, 0.095, offset],
+        [cuff, 0.085, 0.098, offset],
+        [cuff + 0.001, 0.052, 0.058, offset],
+      ],
+      slim ? 0x563738 : 0x453638,
+      20,
+    )
     b.joint++
     b.ring(
       [
@@ -391,8 +420,7 @@ export function characterGeometry(index) {
         [-0.025, 0.072, 0.141, 0.055],
         [-0.008, 0.069, 0.117, 0.035],
         [0.043, 0.066, 0.083],
-        [0.09, 0.068, 0.075],
-        [slim ? 0.245 : 0.103, 0.075, 0.084],
+        [0.057, 0.063, 0.076],
       ],
       leather,
       20,
@@ -410,13 +438,6 @@ export function characterGeometry(index) {
         0x986b49,
       )
     }
-    b.ring(
-      [
-        [slim ? 0.221 : 0.082, 0.076, 0.087],
-        [slim ? 0.245 : 0.106, 0.076, 0.087],
-      ],
-      slim ? 0x563738 : 0x453638,
-    )
     b.joint++
     b.ring(
       [
@@ -463,17 +484,24 @@ export function characterGeometry(index) {
   return b.finish()
 }
 
-export function winterMaterial(pose) {
+export function winterMaterial(pose, coatHem) {
   return new T.ShaderMaterial({
-    uniforms: { pose: { value: pose } },
+    uniforms: { pose: { value: pose }, coatHem: { value: coatHem } },
     vertexColors: true,
     vertexShader: `
       attribute float joint;
       uniform mat4 pose[14];
+      uniform float coatHem;
       varying vec3 world, n, albedo;
+      varying float trouserCover;
       void main(){
         mat4 bone = pose[int(joint)];
         vec4 local = bone * vec4(position, 1.);
+        // Hide only the trousers inside the coat, including on a raised knee.
+        // Measure in torso space so the cut follows the swaying hem.
+        trouserCover = (joint == 2. || joint == 8.)
+          ? dot(local.xyz - pose[0][3].xyz, pose[0][1].xyz) - coatHem - .009
+          : -1.;
         // Blend the two thigh directions across the coat hem. A little ease
         // around each knee lets the fabric follow the leg during a long step.
         if (joint == 0. && position.y < 0.) {
@@ -490,7 +518,9 @@ export function winterMaterial(pose) {
       }`,
     fragmentShader: `
       varying vec3 world,n,albedo;
+      varying float trouserCover;
       void main(){
+        if (trouserCover > 0.) discard;
         vec3 N=normalize(n),V=normalize(cameraPosition-world);
         vec3 L=normalize(vec3(-world.x,4.-world.y,-world.z));
         float tree=max(0.,dot(N,L));

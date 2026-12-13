@@ -61,3 +61,22 @@ test('行走位置和姿态仅由经过时间决定，停止计时后保持原�
   update(0)
   assert.deepEqual(sample(), initial)
 })
+
+test('每套冬装的裤腿遮挡线跟随衣摆高度', () => {
+  const { people } = setup()
+  const heights = new Set()
+  for (const { geometry, material } of people) {
+    const { position, joint } = geometry.attributes
+    let hem = Infinity
+    for (let i = 0; i < joint.count; i++) {
+      // The hem cap lies on the torso axis. Bags can hang lower off-axis.
+      if (joint.getX(i) === 0 && position.getX(i) === 0 && position.getZ(i) === 0) {
+        hem = Math.min(hem, position.getY(i))
+      }
+    }
+    const cut = material.uniforms.coatHem.value
+    assert.ok(Math.abs(cut - hem) < 1e-6)
+    heights.add(cut)
+  }
+  assert.equal(heights.size, 3)
+})

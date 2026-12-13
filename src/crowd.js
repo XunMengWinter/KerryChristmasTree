@@ -42,7 +42,8 @@ const geometryCache = new Map()
 function walker(scene, index, size, partner, phase) {
   if (!geometryCache.has(index)) geometryCache.set(index, characterGeometry(index))
   const pose = Array.from({ length: 14 }, () => new T.Matrix4())
-  const mesh = new T.Mesh(geometryCache.get(index), winterMaterial(pose))
+  const geometry = geometryCache.get(index)
+  const mesh = new T.Mesh(geometry, winterMaterial(pose, geometry.userData.hem))
   mesh.scale.setScalar(size)
   mesh.name = '行人 ' + index
   scene.add(mesh)
