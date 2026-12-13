@@ -13,5 +13,11 @@
   },
   "devDependencies": {
     "vite": "7.3.8"
-  }
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XunMengWinter/KerryChristmasTree.git"
+  },
+  "description": "An interactive Three.js Christmas plaza inspired by Hangzhou Kerry Centre, with a standalone offline build."
 }
