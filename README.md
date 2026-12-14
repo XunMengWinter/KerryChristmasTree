@@ -4,9 +4,11 @@
 
 拖动镜头，看看八角星下面的交叉灯带。点一下树身，灯光会从指尖向树梢和树底散开。打开右上角的声音，还能听到一串铃声和八音盒版《平安夜》。
 
+**在线体验：[noel-plaza.aicoding101.app](https://noel-plaza.aicoding101.app/)**
+
 ![圣诞树正面夜景，牵手的行人从金色拱门前经过](docs/images/plaza.jpg)
 
-**[本地运行](#本地运行) · [离线单页](#离线单页与静态部署) · [开发指南](docs/development.md) · [手机竖屏截图](docs/images/portrait.jpg)**
+**[在线体验](https://noel-plaza.aicoding101.app/) · [本地运行](#本地运行) · [离线单页](#离线单页与静态部署) · [开发指南](docs/development.md) · [手机竖屏截图](docs/images/portrait.jpg)**
 
 ## 本地运行
 
